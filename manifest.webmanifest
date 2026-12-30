@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "Alessia Anatomia",
+  "short_name": "Anatomia",
+  "description": "Quiz di Anatomia 1 con 643 domande e ripasso degli errori.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f9",
+  "theme_color": "#f4f6f9",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
