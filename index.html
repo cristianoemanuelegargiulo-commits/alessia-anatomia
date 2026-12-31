@@ -735,5 +735,31 @@ for(const k of ['limit','mode'])if(store.prefs[k]){const r=document.querySelecto
 updateBadge();renderHome();
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
+<!-- Copia di sicurezza degli errori: legge soltanto, non scrive e non cancella nulla. -->
+<style>.copia{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:18px 0 4px;padding:15px 18px;border-radius:18px;background:var(--wash);color:var(--ink)}.copia p{flex:1 1 260px;margin:0;font-size:16px;line-height:1.45}.copia strong{display:block}.copia .btn{flex:0 0 auto}.copia textarea{flex:1 1 100%;padding:10px;border:2px solid var(--rule);border-radius:12px;background:var(--page);color:var(--ink);font:13px/1.4 ui-monospace,monospace}@media (max-width:560px){.copia .btn{flex:1 1 100%}}</style>
+<script>
+(()=>{try{
+// Progressi in forma di testo, per portarli da un indirizzo all’altro. Dentro c’è anche il tipo di dispositivo da cui partono.
+const dispositivo=()=>{const u=navigator.userAgent;return /iPhone/.test(u)?'iPhone':/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(u)?(/Mobile/.test(u)?'telefono':'tablet'):'computer';};
+const impacchetta=errors=>btoa(JSON.stringify({v:1,da:dispositivo(),e:Object.fromEntries(Object.entries(errors||{}).map(([k,e])=>[k,[e.n||1,e.t||0,e.ok?1:0,e.m||0]]))})).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+
+const leggi=()=>{try{const s=JSON.parse(localStorage.getItem('alessia-anatomia')||'null');return s&&s.v===1&&s.errors||{};}catch(e){return {};}};
+if(!Object.keys(leggi()).length)return;
+for(const vista of ['homeView','errorsView']){
+  const d=document.createElement('div');d.className='copia';
+  d.innerHTML='<p><strong>Metti al sicuro i tuoi errori</strong><span>Manda una copia a chi ti ha dato il sito. Qui non si cancella niente.</span></p><button type="button" class="btn btn-main">Manda la copia</button>';
+  document.getElementById(vista).querySelector('.hero').after(d);
+  const b=d.querySelector('button'),scritta=d.querySelector('span');
+  b.onclick=()=>{
+    const e=leggi(),l=Object.values(e),da=l.filter(x=>!x.ok).length,ok=l.length-da,codice=impacchetta(e);
+    const testo=`Copia degli errori da un ${dispositivo()}: ${da} da ripassare e ${ok} recuperati.\n\n${codice}`,quanti=`${da} da ripassare e ${ok} recuperati`;
+    const aMano=()=>{let t=d.querySelector('textarea');if(!t){t=document.createElement('textarea');t.rows=4;t.readOnly=true;t.setAttribute('aria-label','Copia degli errori');d.append(t);}t.value=testo;t.select();scritta.textContent='Copia tutto il testo qui sotto e incollalo in un messaggio.';};
+    const copia=()=>{try{navigator.clipboard.writeText(testo).then(()=>{scritta.textContent=`Copiata: ${quanti}. Ora incollala in un messaggio.`;},aMano);}catch(x){aMano();}};
+    if(!navigator.share)return copia();
+    navigator.share({text:testo}).then(()=>{scritta.textContent=`Copia mandata: ${quanti}. Puoi rifarlo quando vuoi.`;},x=>{if(x.name!=='AbortError')copia();});
+  };
+}
+}catch(e){}})();
+</script>
 </body>
 </html>
